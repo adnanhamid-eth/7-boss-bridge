@@ -21,7 +21,10 @@ contract TokenFactory is Ownable {
      * @param contractBytecode The bytecode of the new token
      */
     function deployToken(string memory symbol, bytes memory contractBytecode) public onlyOwner returns (address addr) {
+        // q maybe this is gas efficient way to do this??
         assembly {
+            // @audit-high this won't work on ZkSync!!
+            // https://docs.zksync.io/zksync-protocol/differences/evm-instructions#create-create2
             addr := create(0, add(contractBytecode, 0x20), mload(contractBytecode))
         }
         s_tokenToAddress[symbol] = addr;
